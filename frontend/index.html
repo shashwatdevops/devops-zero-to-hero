@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TaskFlow — Task Management</title>
+  <link rel="stylesheet" href="style.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+</head>
+<body>
+  <!-- ============================================================
+       LOGIN VIEW
+       Shown first; hidden once the user "logs in" (UI only).
+  ============================================================ -->
+  <div id="loginView" class="login-view">
+    <div class="login-card">
+      <div class="login-brand">
+        <span class="logo-mark">✓</span>
+        <h1>TaskFlow</h1>
+      </div>
+      <p class="login-subtitle">Sign in to manage your tasks</p>
+
+      <form id="loginForm" class="login-form" novalidate>
+        <label class="field">
+          <span>Email</span>
+          <input type="email" id="loginEmail" placeholder="you@example.com" required />
+        </label>
+        <label class="field">
+          <span>Password</span>
+          <input type="password" id="loginPassword" placeholder="••••••••" required />
+        </label>
+        <div class="login-row">
+          <label class="checkbox">
+            <input type="checkbox" id="rememberMe" /> Remember me
+          </label>
+          <a href="#" class="muted-link">Forgot password?</a>
+        </div>
+        <button type="submit" class="btn btn-primary btn-block">Sign In</button>
+        <p class="login-hint">Demo only — enter anything to continue.</p>
+      </form>
+    </div>
+  </div>
+
+  <!-- ============================================================
+       DASHBOARD VIEW
+       The main application shell: sidebar + header + content.
+  ============================================================ -->
+  <div id="dashboardView" class="dashboard-view hidden">
+
+    <!-- ---------- Sidebar ---------- -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-brand">
+        <span class="logo-mark">✓</span>
+        <span class="brand-text">TaskFlow</span>
+      </div>
+
+      <nav class="sidebar-nav">
+        <a href="#" class="nav-item active"><span class="nav-icon">▦</span> Dashboard</a>
+        <a href="#" class="nav-item"><span class="nav-icon">☰</span> My Tasks</a>
+        <a href="#" class="nav-item"><span class="nav-icon">★</span> Important</a>
+        <a href="#" class="nav-item"><span class="nav-icon">▤</span> Projects</a>
+        <a href="#" class="nav-item"><span class="nav-icon">⚙</span> Settings</a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="user-chip">
+          <span class="avatar">S</span>
+          <div class="user-meta">
+            <strong id="sidebarUser">Shashwat</strong>
+            <small>Free plan</small>
+          </div>
+        </div>
+        <button class="btn btn-ghost btn-block" id="logoutBtn">Log out</button>
+      </div>
+    </aside>
+
+    <!-- Mobile overlay for the sidebar -->
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+    <!-- ---------- Main column ---------- -->
+    <div class="main">
+
+      <!-- Header -->
+      <header class="header">
+        <div class="header-left">
+          <button class="icon-btn" id="menuToggle" aria-label="Toggle menu">☰</button>
+          <div>
+            <h2 class="header-title">Dashboard</h2>
+            <p class="header-subtitle">Welcome back, here's what's on your plate.</p>
+          </div>
+        </div>
+
+        <div class="header-right">
+          <!-- Search box -->
+          <div class="search-box">
+            <span class="search-icon">⌕</span>
+            <input type="search" id="searchInput" placeholder="Search tasks..." />
+          </div>
+
+          <!-- Dark / Light mode toggle -->
+          <button class="icon-btn" id="themeToggle" aria-label="Toggle theme" title="Toggle theme">🌙</button>
+
+          <!-- Add task -->
+          <button class="btn btn-primary" id="openModalBtn">+ Add Task</button>
+        </div>
+      </header>
+
+      <!-- Scrollable content -->
+      <main class="content">
+
+        <!-- Task statistics cards -->
+        <section class="stats-grid" aria-label="Task statistics">
+          <article class="stat-card">
+            <div class="stat-icon stat-total">▦</div>
+            <div>
+              <p class="stat-label">Total Tasks</p>
+              <h3 class="stat-value" id="statTotal">0</h3>
+            </div>
+          </article>
+          <article class="stat-card">
+            <div class="stat-icon stat-progress">◐</div>
+            <div>
+              <p class="stat-label">In Progress</p>
+              <h3 class="stat-value" id="statProgress">0</h3>
+            </div>
+          </article>
+          <article class="stat-card">
+            <div class="stat-icon stat-done">✓</div>
+            <div>
+              <p class="stat-label">Completed</p>
+              <h3 class="stat-value" id="statDone">0</h3>
+            </div>
+          </article>
+          <article class="stat-card">
+            <div class="stat-icon stat-overdue">!</div>
+            <div>
+              <p class="stat-label">Overdue</p>
+              <h3 class="stat-value" id="statOverdue">0</h3>
+            </div>
+          </article>
+        </section>
+
+        <!-- Toolbar: title + filter -->
+        <section class="list-toolbar">
+          <h3 class="section-heading">Your Tasks</h3>
+          <div class="toolbar-controls">
+            <label class="filter">
+              <span>Filter:</span>
+              <select id="filterSelect">
+                <option value="all">All</option>
+                <option value="todo">To Do</option>
+                <option value="in-progress">In Progress</option>
+                <option value="done">Completed</option>
+                <option value="high">High Priority</option>
+              </select>
+            </label>
+          </div>
+        </section>
+
+        <!-- Task list -->
+        <section class="task-list" id="taskList" aria-live="polite">
+          <!-- Tasks are rendered here by script.js -->
+        </section>
+
+        <!-- Empty state (shown when no tasks match) -->
+        <div class="empty-state hidden" id="emptyState">
+          <div class="empty-icon">🗂️</div>
+          <h4>No tasks found</h4>
+          <p>Try adjusting your search or filter, or add a new task.</p>
+        </div>
+      </main>
+
+      <!-- Footer -->
+      <footer class="footer">
+        <span>&copy; <span id="year"></span> TaskFlow. Built with HTML, CSS &amp; JavaScript.</span>
+        <span class="footer-links">
+          <a href="#">Privacy</a> · <a href="#">Terms</a> · <a href="#">Support</a>
+        </span>
+      </footer>
+    </div>
+  </div>
+
+  <!-- ============================================================
+       ADD TASK MODAL (UI only — does not persist)
+  ============================================================ -->
+  <div class="modal-backdrop hidden" id="modalBackdrop">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <div class="modal-header">
+        <h3 id="modalTitle">Add New Task</h3>
+        <button class="icon-btn" id="closeModalBtn" aria-label="Close">✕</button>
+      </div>
+
+      <form id="taskForm" class="modal-body">
+        <label class="field">
+          <span>Task Title</span>
+          <input type="text" id="taskTitle" placeholder="e.g. Write deployment docs" required />
+        </label>
+
+        <label class="field">
+          <span>Description</span>
+          <textarea id="taskDesc" rows="3" placeholder="Add more detail..."></textarea>
+        </label>
+
+        <div class="field-row">
+          <label class="field">
+            <span>Priority</span>
+            <select id="taskPriority">
+              <option value="low">Low</option>
+              <option value="medium" selected>Medium</option>
+              <option value="high">High</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>Status</span>
+            <select id="taskStatus">
+              <option value="todo" selected>To Do</option>
+              <option value="in-progress">In Progress</option>
+              <option value="done">Completed</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>Due Date</span>
+            <input type="date" id="taskDue" />
+          </label>
+        </div>
+      </form>
+
+      <div class="modal-footer">
+        <button class="btn btn-ghost" id="cancelModalBtn">Cancel</button>
+        <button class="btn btn-primary" type="submit" form="taskForm">Add Task</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
