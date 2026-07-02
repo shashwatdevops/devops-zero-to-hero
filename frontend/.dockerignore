@@ -1,0 +1,10 @@
+# Keep these OUT of the build context / image — smaller & cleaner.
+Dockerfile
+.dockerignore
+README.md
+*.md
+*.log
+.DS_Store
+.git
+.gitignore
+node_modules
